@@ -1,0 +1,38 @@
+[project]
+name = "rag-pipeline"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "nsvoriginals", email = "shashivardhan34@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "chromadb>=1.5.9",
+    "langchain>=1.7.0",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.9.5",
+    "langchain-groq>=1.2.1",
+    "langchain-text-splitters>=1.2.0",
+    "pymupdf>=2.2",
+    "pypdf>=7.4.0",
+    "sentence-transformers>=6.3.0",
+    "uuid>=1.30",
+]
+
+[project.scripts]
+rag-pipeline = "rag_pipeline:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+]
+
+[tool.uv.workspace]
+members = [
+    "index",
+]

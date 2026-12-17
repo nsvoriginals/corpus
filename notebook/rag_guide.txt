@@ -1,0 +1,2 @@
+$0 budget with fast, streaming responses, I would build this using Streamlit Community Cloud for hosting, Groq or Google Gemini for streaming inference, and FAISS (or Qdrant Cloud) for lightweight vector search.
+Because free hosting tiers have tight RAM limits (often 1 GB or less), the trick to high performance is offloading heavy compute (embeddings and LLM inference) to free APIs rather than loading large models into your web server's memory.
