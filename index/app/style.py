@@ -375,9 +375,9 @@ body::after {
 .q-row.fresh { animation: pop .45s cubic-bezier(.2, 1, .4, 1) both; }
 .q-bubble {
   max-width: 82%; background: var(--orange); color: var(--on-orange);
-  font-family: var(--display); font-weight: 400; font-synthesis: none;
-  font-size: var(--query-size); line-height: 1.12; letter-spacing: 0;
-  padding: 1rem 1.6rem 1.1rem; border: 2.5px solid var(--line);
+  font-family: var(--read); font-weight: 600;
+  font-size: clamp(1.2rem, 2.1vw, 1.65rem); line-height: 1.4; letter-spacing: 0;
+  padding: .85rem 1.4rem .95rem; border: 2.5px solid var(--line);
   border-radius: 30px 30px 6px 30px; box-shadow: 7px 7px 0 var(--shadow);
   overflow-wrap: anywhere;
 }
@@ -551,8 +551,8 @@ body::after {
   /* conversation */
   .q-row { margin: 1.5rem 0 1.35rem; }
   .q-bubble {
-    max-width: 94%; font-size: clamp(1.25rem, 5.6vw, 1.65rem);
-    padding: .75rem 1.05rem .85rem; border-radius: 22px 22px 6px 22px;
+    max-width: 94%; font-size: clamp(1.08rem, 4.6vw, 1.4rem); line-height: 1.38;
+    padding: .7rem 1rem .8rem; border-radius: 22px 22px 6px 22px;
     border-width: 2.25px; box-shadow: 5px 5px 0 var(--shadow);
   }
   .stApp [class*="st-key-answer_"] {
@@ -614,7 +614,7 @@ body::after {
   .stApp .block-container { padding: .85rem 1.85rem 8.5rem .8rem; }
   .stApp [data-testid="stBottomBlockContainer"] { padding-left: .55rem; padding-right: .55rem; }
   .hero-title { font-size: clamp(2.25rem, 14.5vw, 3.4rem); }
-  .q-bubble { font-size: 1.18rem; padding: .65rem .9rem .75rem; }
+  .q-bubble { font-size: 1.02rem; padding: .6rem .85rem .7rem; }
   .stApp [class*="st-key-answer_"] { padding: 1.5rem .85rem .8rem; }
   .stApp [class*="st-key-answer_"] [data-testid="stMarkdownContainer"] p,
   .stApp [class*="st-key-answer_"] [data-testid="stMarkdownContainer"] li { font-size: 1.02rem; }
