@@ -1,9 +1,12 @@
+from pathlib import Path
+
 from langchain_chroma import Chroma
 from app.config import CHROMA_DIR
 from src.embedding.embedder import get_embedder
 
 
 def _open_store() -> Chroma:
+    Path(CHROMA_DIR).mkdir(parents=True, exist_ok=True)
     return Chroma(
         persist_directory=CHROMA_DIR,
         embedding_function=get_embedder(),
