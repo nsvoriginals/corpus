@@ -1,240 +1,493 @@
-"""Subtle, low-noise styling for the Corpus Streamlit app."""
+"""Design system for Corpus: Hermes orange, black and white clouds, Sterion display type.
 
-import streamlit as st
+Exposes the palette, the embedded font face, and the stylesheet for both modes.
+No emojis, no tilt/rotation effects.
+"""
 
-_CSS = """
+import base64
+from functools import lru_cache
+from pathlib import Path
+
+FONT_FILE = "Sterion-BLLld.ttf"
+
+THEMES = {
+    "light": {
+        "bg": "#F2F1EE",
+        "cloud-1": "#FFFFFF",
+        "cloud-2": "#E2E0DB",
+        "cloud-3": "#CFCDC7",
+        "glow": "rgba(242,106,27,.15)",
+        "fade": "rgba(242,241,238,.94)",
+        "glass": "rgba(255,255,255,.78)",
+        "glass2": "rgba(246,245,242,.9)",
+        "solid": "#FFFFFF",
+        "ink": "#111111",
+        "muted": "#66635D",
+        "line": "#111111",
+        "line-soft": "rgba(17,17,17,.16)",
+        "shadow": "#111111",
+        "orange": "#F26A1B",
+        "orange-deep": "#C24E0A",
+        "orange-soft": "#FFD9BF",
+        "on-orange": "#111111",
+        "mark": "#FFC9A0",
+        "chip": "#FFE2CD",
+        "scheme": "light",
+    },
+    "dark": {
+        "bg": "#0A0A0B",
+        "cloud-1": "#1D1D21",
+        "cloud-2": "#29292E",
+        "cloud-3": "#101012",
+        "glow": "rgba(255,122,43,.13)",
+        "fade": "rgba(10,10,11,.94)",
+        "glass": "rgba(22,22,25,.76)",
+        "glass2": "rgba(34,34,38,.86)",
+        "solid": "#161619",
+        "ink": "#F1EFEA",
+        "muted": "#A19E97",
+        "line": "#6F6C66",
+        "line-soft": "rgba(241,239,234,.16)",
+        "shadow": "#8F3F0F",
+        "orange": "#FF7A2B",
+        "orange-deep": "#B8460A",
+        "orange-soft": "#3B1F0F",
+        "on-orange": "#0A0A0B",
+        "mark": "#7A3A12",
+        "chip": "#3A2112",
+        "scheme": "dark",
+    },
+}
+
+FONTS = (
+    "@import url('https://fonts.googleapis.com/css2?"
+    "family=Hanken+Grotesk:wght@400;500;600;700;800"
+    "&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800"
+    "&display=swap');"
+)
+
+BASE_CSS = r"""
 :root {
-  --corpus-accent: #4f46e5;
-  --corpus-accent-soft: #eef2ff;
-  --corpus-border: #e4e7ef;
-  --corpus-muted: #6b7280;
-  --corpus-card: #ffffff;
-  --corpus-text: #1f2430;
-  --corpus-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.05);
-  --corpus-radius: 14px;
+  --display: 'Sterion', 'Hanken Grotesk', system-ui, sans-serif;
+  --ui: 'Hanken Grotesk', system-ui, sans-serif;
+  --read: 'Newsreader', Georgia, serif;
+  /* tune these three if Sterion runs wider or narrower than expected */
+  --hero-size: clamp(3rem, 7.6vw, 7.2rem);
+  --query-size: clamp(1.55rem, 2.8vw, 2.4rem);
+  --brand-size: 3.4rem;
 }
 
-html, body, [class*="css"] {
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+/* ---- canvas: drifting black and white clouds ---- */
+html { background: var(--bg); transition: background-color .45s ease; }
+body { background: transparent !important; }
+body::before, body::after {
+  content: ""; position: fixed; inset: -25%; z-index: -1;
+  pointer-events: none; will-change: transform;
 }
-
-.stApp {
+body::before {
   background:
-    radial-gradient(1200px 500px at 15% -10%, rgba(79, 70, 229, 0.06), transparent 60%),
-    radial-gradient(900px 400px at 100% 0%, rgba(14, 165, 233, 0.05), transparent 55%),
-    #f6f7fb;
+    radial-gradient(ellipse 30% 26% at 18% 24%, var(--cloud-1), transparent),
+    radial-gradient(ellipse 26% 22% at 72% 14%, var(--cloud-2), transparent),
+    radial-gradient(ellipse 34% 28% at 58% 74%, var(--cloud-1), transparent),
+    radial-gradient(ellipse 24% 22% at 8% 82%, var(--cloud-3), transparent);
+  animation: drift-a 58s ease-in-out infinite alternate;
+}
+body::after {
+  background:
+    radial-gradient(ellipse 28% 24% at 88% 40%, var(--cloud-3), transparent),
+    radial-gradient(ellipse 30% 26% at 34% 60%, var(--cloud-2), transparent),
+    radial-gradient(ellipse 26% 22% at 84% 86%, var(--glow), transparent),
+    radial-gradient(ellipse 22% 18% at 40% 6%, var(--glow), transparent);
+  animation: drift-b 76s ease-in-out infinite alternate;
 }
 
-/* Collapse the default chrome */
-header[data-testid="stHeader"], footer { visibility: hidden; height: 0; }
-#MainMenu { visibility: hidden; }
+/* ---- Streamlit shell: force our palette onto every native surface ---- */
+.stApp {
+  --background-color: var(--bg);
+  --secondary-background-color: var(--solid);
+  --text-color: var(--ink);
+  --primary-color: var(--orange);
+  --border-color: var(--line);
+  color: var(--ink);
+  font-family: var(--ui);
+}
+.stApp,
+.stApp [data-testid="stAppViewContainer"],
+.stApp [data-testid="stMain"],
+.stApp [data-testid="stMainBlockContainer"],
+.stApp .block-container {
+  background: transparent !important;
+  color: var(--ink);
+}
+.stApp button, .stApp input, .stApp textarea { font-family: var(--ui); }
+.stApp [data-testid="stMarkdownContainer"],
+.stApp [data-testid="stMarkdownContainer"] p,
+.stApp [data-testid="stMarkdownContainer"] li,
+.stApp [data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stCaptionContainer"],
+.stApp [data-testid="stText"] {
+  color: var(--ink);
+}
+.stApp ::selection { background: var(--orange); color: var(--on-orange); }
+.stApp :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+#MainMenu, footer, [data-testid="stAppDeployButton"], [data-testid="stDecoration"],
+[data-testid="stToolbar"], [data-testid="stStatusWidget"] { display: none !important; }
+.stApp [data-testid="stHeader"] { background: transparent !important; box-shadow: none; }
+.stApp [data-testid="stHeader"] button,
+.stApp [data-testid="stSidebarHeader"] button { color: var(--ink); }
+.stApp .block-container { max-width: 1040px; padding: 3rem 4.5rem 9rem 2.5rem; }
 
-.block-container {
-  max-width: 920px;
-  padding-top: 2.4rem;
-  padding-bottom: 7rem;
+/* no leftover dark chrome anywhere */
+.stApp [data-testid="stSidebarCollapseButton"] button,
+.stApp [data-testid="stSidebarCollapsedControl"] button,
+.stApp [data-testid="stExpandSidebarButton"] {
+  background: var(--glass2); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 10px;
+  transition: background-color .2s ease, border-color .2s ease;
 }
+.stApp [data-testid="stSidebarCollapseButton"] button:hover,
+.stApp [data-testid="stSidebarCollapsedControl"] button:hover,
+.stApp [data-testid="stExpandSidebarButton"]:hover {
+  background: var(--chip); color: var(--ink);
+}
+.stApp [data-testid="stSidebarCollapseButton"] button svg,
+.stApp [data-testid="stSidebarCollapsedControl"] button svg,
+.stApp [data-testid="stExpandSidebarButton"] svg { fill: currentColor; color: currentColor; }
 
-/* Header */
-.corpus-header { margin-bottom: 1.6rem; }
-.corpus-header h1 {
-  font-size: 1.85rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  margin: 0 0 0.25rem 0;
-  background: linear-gradient(96deg, #1f2430 20%, #4f46e5 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* ---- sidebar panel ---- */
+.stApp [data-testid="stSidebar"] {
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-right: 2.5px solid var(--line);
+  transition: background-color .35s ease, border-color .35s ease;
 }
-.corpus-header p {
-  margin: 0;
-  color: var(--corpus-muted);
-  font-size: 0.92rem;
+.stApp [data-testid="stSidebar"] > div:first-child,
+.stApp [data-testid="stSidebar"] [data-testid="stSidebarContent"],
+.stApp [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {
+  background: transparent !important;
 }
+.stApp [data-testid="stSidebarHeader"] { height: auto; padding: .5rem 1rem 0; }
+.stApp [data-testid="stSidebarUserContent"] { padding-top: 0; }
 
-/* Sidebar */
-section[data-testid="stSidebar"] {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(10px);
-  border-right: 1px solid var(--corpus-border);
+.brand {
+  font-family: var(--display); font-weight: 400; font-synthesis: none;
+  font-size: var(--brand-size); line-height: 1; letter-spacing: 0;
+  color: var(--ink); animation: drop .7s cubic-bezier(.2, 1, .3, 1) both;
 }
-section[data-testid="stSidebar"] > div {
-  padding-top: 1.5rem;
-}
-section[data-testid="stSidebar"] .stButton > button {
-  width: 100%;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  background: var(--corpus-accent);
-  color: #fff;
-  font-weight: 600;
-  padding: 0.5rem 0.9rem;
-  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
-}
-section[data-testid="stSidebar"] .stButton > button:hover {
-  background: #4338ca;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.22);
-}
-section[data-testid="stSidebar"] .stButton > button:active {
-  transform: translateY(0);
-  box-shadow: none;
-}
+.brand i { font-style: normal; color: var(--orange); }
+.tagline { color: var(--muted); font-size: 1rem; line-height: 1.3; margin: .3rem 0 1.4rem; }
 
-/* Inputs */
-.stTextInput input,
-.stChatInput textarea {
-  border-radius: 10px !important;
+/* ---- inputs ---- */
+.stApp [data-testid="stWidgetLabel"] p { font-weight: 700; font-size: 1.05rem; }
+.stApp [data-baseweb="input"] {
+  background: var(--solid); border: 2.5px solid var(--line); border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--shadow);
+  transition: transform .18s ease, box-shadow .18s ease, background-color .35s ease;
 }
-.stTextInput input:focus {
-  border-color: var(--corpus-accent) !important;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12) !important;
+.stApp [data-baseweb="input"]:focus-within {
+  transform: translateY(-2px); box-shadow: 5px 6px 0 var(--orange); border-color: var(--line);
 }
-[data-testid="stFileUploaderDropzone"] {
-  border-radius: var(--corpus-radius);
-  border: 1px dashed #cfd5e3;
-  background: #fbfcff;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+.stApp [data-baseweb="base-input"] { background: transparent !important; }
+.stApp [data-baseweb="input"] input {
+  color: var(--ink); font-weight: 600; font-size: 1rem; caret-color: var(--orange);
+  -webkit-text-fill-color: var(--ink);
 }
-[data-testid="stFileUploaderDropzone"]:hover {
-  border-color: var(--corpus-accent);
-  background: var(--corpus-accent-soft);
-}
+.stApp [data-baseweb="input"] input::placeholder { color: var(--muted); opacity: 1; font-weight: 500; }
+.stApp [data-baseweb="input"] button { background: transparent; color: var(--ink); }
+.stApp [data-baseweb="input"] svg { fill: var(--muted); }
 
-/* Chat area */
-[data-testid="stChatMessage"] {
-  background: transparent;
-  padding: 0.15rem 0;
-  animation: corpus-fade-up 0.26s ease both;
+/* ---- upload dropzone (subtle lift only, no tilt) ---- */
+.stApp [data-testid="stFileUploaderDropzone"] {
+  background: var(--glass2) !important;
+  border: 2.5px dashed var(--line); border-radius: 22px;
+  min-height: 190px; padding: 1.4rem 1rem; gap: .8rem;
+  flex-direction: column; justify-content: center; align-items: center;
+  transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, background-color .35s ease;
 }
-/* Remove the default round avatar bubbles */
-[data-testid^="stChatMessageAvatar"],
-[data-testid="chatAvatarIcon-user"],
-[data-testid="chatAvatarIcon-assistant"] {
-  display: none !important;
+.stApp [data-testid="stFileUploaderDropzone"]:hover {
+  transform: translateY(-2px);
+  border-color: var(--orange); box-shadow: 5px 6px 0 var(--orange);
 }
-[data-testid="stChatMessage"] > div:first-child {
-  gap: 0 !important;
+.stApp [data-testid="stFileUploaderDropzoneInstructions"] {
+  flex-direction: column; align-items: center; text-align: center; gap: .3rem;
 }
-[data-testid="stChatMessageContent"] {
-  border-radius: var(--corpus-radius);
-  padding: 0.85rem 1.05rem;
-  line-height: 1.6;
-  font-size: 0.95rem;
-  border: 1px solid var(--corpus-border);
-  background: var(--corpus-card);
-  box-shadow: var(--corpus-shadow);
-  max-width: 100%;
+.stApp [data-testid="stFileUploaderDropzoneInstructions"] span { color: var(--ink) !important; font-weight: 700; font-size: 1.1rem; }
+.stApp [data-testid="stFileUploaderDropzoneInstructions"] small { color: var(--muted) !important; }
+.stApp [data-testid="stFileUploaderDropzone"] svg { color: var(--orange); fill: var(--orange); width: 42px; height: 42px; }
+.stApp [data-testid="stFileUploaderDropzone"] button {
+  background: var(--ink); color: var(--bg); border: none; border-radius: 999px;
+  font-weight: 700; padding: .45rem 1.2rem; transition: background-color .2s ease, transform .2s ease;
 }
-/* User bubble: soft accent */
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) [data-testid="stChatMessageContent"] {
-  background: var(--corpus-accent-soft);
-  border-color: #dfe3ff;
+.stApp [data-testid="stFileUploaderDropzone"] button:hover {
+  background: var(--orange); color: var(--on-orange); transform: translateY(-1px);
 }
-[data-testid="stChatMessageContent"] p { margin-bottom: 0.45rem; }
-[data-testid="stChatMessageContent"] p:last-child { margin-bottom: 0; }
+.stApp [data-testid="stFileUploaderFile"] {
+  background: var(--glass2) !important; border: 2px solid var(--line) !important;
+  border-radius: 12px; padding: .3rem .6rem; color: var(--ink);
+}
+.stApp [data-testid="stFileUploaderFileName"] { color: var(--ink) !important; font-weight: 600; }
+.stApp [data-testid="stFileUploaderFile"] small { color: var(--muted) !important; }
+.stApp [data-testid="stFileUploaderFile"] svg { fill: var(--ink); color: var(--ink); }
 
-/* Sources */
-[data-testid="stExpander"] {
-  border: 1px solid var(--corpus-border);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.65);
-  overflow: hidden;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+/* ---- buttons ---- */
+.stApp .stButton > button {
+  background: var(--orange); color: var(--on-orange);
+  border: 2.5px solid var(--line); border-radius: 16px;
+  padding: .7rem 1.2rem; box-shadow: 5px 5px 0 var(--shadow);
+  font-weight: 800; font-size: 1.1rem; letter-spacing: -.005em;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .2s ease;
 }
-[data-testid="stExpander"]:hover {
-  border-color: #c9cfdf;
-  background: rgba(255, 255, 255, 0.9);
+.stApp .stButton > button p { color: inherit; font-size: inherit; font-weight: inherit; margin: 0; }
+.stApp .stButton > button:hover:not(:disabled) {
+  transform: translateY(-2px); box-shadow: 6px 7px 0 var(--shadow);
+  border-color: var(--line); color: var(--on-orange);
 }
-[data-testid="stExpander"] summary {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--corpus-muted);
+.stApp .stButton > button:active:not(:disabled) {
+  transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--shadow);
 }
-[data-testid="stExpander"] .stCaption {
-  color: var(--corpus-accent);
-  font-weight: 600;
-  letter-spacing: 0.01em;
+.stApp .stButton > button:disabled { opacity: .4; box-shadow: none; cursor: not-allowed; }
+.stApp .st-key-index_btn, .stApp .st-key-index_btn button { width: 100%; }
+.stApp .st-key-clear_btn button {
+  background: transparent; color: var(--ink); box-shadow: none;
+  font-size: .95rem; padding: .4rem .9rem; border-width: 2px;
 }
-[data-testid="stExpander"] pre {
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-size: 0.82rem;
-  line-height: 1.5;
-  border-radius: 10px;
-}
-
-/* Chat input */
-[data-testid="stBottom"] > div {
-  background: transparent;
-}
-[data-testid="stChatInput"] {
-  border-radius: 14px;
-  border: 1px solid var(--corpus-border);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 6px 24px rgba(16, 24, 40, 0.07);
-  backdrop-filter: blur(8px);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
-}
-[data-testid="stChatInput"]:focus-within {
-  border-color: var(--corpus-accent);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12), 0 6px 24px rgba(16, 24, 40, 0.07);
-}
-[data-testid="stChatInput"] textarea {
-  box-shadow: none !important;
-}
-/* Subtle square-ish send button instead of a big round pill */
-[data-testid="stChatInputSubmitButton"] {
-  border-radius: 10px !important;
-  width: 2rem !important;
-  height: 2rem !important;
-  min-width: 2rem !important;
-  background: var(--corpus-accent) !important;
-  color: #fff !important;
-  transition: background-color 0.18s ease, transform 0.18s ease;
-}
-[data-testid="stChatInputSubmitButton"]:hover {
-  background: #4338ca !important;
-  transform: translateY(-1px);
+.stApp .st-key-clear_btn button:hover:not(:disabled) {
+  background: var(--mark); box-shadow: none; transform: none; color: var(--ink);
 }
 
-/* Empty state */
-.corpus-empty {
-  text-align: center;
-  color: var(--corpus-muted);
-  padding: 2.6rem 1rem 1.2rem;
-  animation: corpus-fade-up 0.35s ease both;
+/* ---- theme tab: vertical, glued to the right edge, centred on screen ---- */
+.stApp .st-key-theme_btn {
+  position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+  z-index: 1000; width: auto; margin: 0;
 }
-.corpus-empty .dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--corpus-accent);
-  margin-right: 0.5rem;
-  animation: corpus-pulse 2.2s ease-in-out infinite;
+.stApp .st-key-theme_btn .stButton { width: auto; }
+.stApp .st-key-theme_btn button {
+  writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; gap: .8rem;
+  padding: 1.35rem .8rem; min-height: 0;
+  background: var(--solid); color: var(--ink);
+  border: 2.5px solid var(--line); border-right: none; border-radius: 18px 0 0 18px;
+  box-shadow: -4px 4px 0 var(--shadow);
+  font-weight: 700; font-size: .95rem; letter-spacing: .06em;
+  transition: transform .25s ease, background-color .25s ease, color .25s ease, box-shadow .25s ease;
 }
-.corpus-empty strong { color: var(--corpus-text); }
+.stApp .st-key-theme_btn button p { font-size: inherit; letter-spacing: inherit; line-height: 1; }
+.stApp .st-key-theme_btn button::before {
+  content: ""; width: 16px; height: 16px; border-radius: 50%;
+  border: 2.5px solid currentColor;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  transition: background-color .25s ease, border-color .25s ease;
+}
+.stApp .st-key-theme_btn button:hover:not(:disabled) {
+  transform: translateX(-5px); background: var(--orange); color: var(--on-orange);
+  box-shadow: -6px 6px 0 var(--shadow);
+}
+.stApp .st-key-theme_btn button:active:not(:disabled) { transform: translateX(-2px); }
 
-@keyframes corpus-fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ---- alerts, spinner, expanders, generic surfaces ---- */
+.stApp [data-testid="stAlert"] {
+  border: 2.5px solid var(--line); border-radius: 16px;
+  background: var(--glass2) !important; box-shadow: 4px 4px 0 var(--shadow);
 }
-@keyframes corpus-pulse {
-  0%, 100% { opacity: 0.35; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.05); }
+.stApp [data-testid="stAlertContainer"] { background: transparent !important; }
+.stApp [data-testid="stAlert"] * { color: var(--ink); }
+.stApp [data-testid="stSpinner"] * { color: var(--ink); }
+.stApp [data-testid="stSpinner"] i { border-color: var(--orange) !important; }
+.stApp [data-testid="stExpander"] {
+  border: 2.5px solid var(--line); border-radius: 16px;
+  background: var(--glass2) !important; overflow: hidden; margin-top: .6rem;
+}
+.stApp [data-testid="stExpander"] details,
+.stApp [data-testid="stExpanderDetails"] { background: transparent !important; border: none !important; color: var(--ink); }
+.stApp [data-testid="stExpander"] summary {
+  font-weight: 700; font-size: 1.05rem; color: var(--ink); transition: background-color .2s ease;
+}
+.stApp [data-testid="stExpander"] summary:hover { background: var(--chip); color: var(--ink); }
+.stApp [data-testid="stExpander"] summary svg { color: var(--ink); fill: var(--ink); }
+.stApp [data-testid="stMarkdownContainer"] pre,
+.stApp [data-testid="stMarkdownContainer"] code {
+  background: var(--glass2); color: var(--ink); border: 1.5px solid var(--line-soft);
+  border-radius: 8px;
 }
 
+/* ---- hero (empty state): the one loud moment, no disc, no tilt ---- */
+.hero { position: relative; padding: 1.5rem 0 1rem; }
+.hero-title {
+  font-family: var(--display); font-weight: 400; font-synthesis: none;
+  font-size: var(--hero-size); line-height: 1; letter-spacing: 0; color: var(--ink);
+}
+.hero-title .line { display: block; clip-path: inset(0 -50vw -.14em -.1em); }
+.hero-title .line > span {
+  display: block; animation: rise 1s cubic-bezier(.2, .9, .2, 1) both;
+  animation-delay: calc(var(--i) * 120ms);
+}
+.hero-title .ghost { color: transparent; -webkit-text-stroke: 2.5px var(--ink); }
+.hero-title .loud { color: var(--orange); }
+.hero-sub {
+  font-family: var(--read); font-size: 1.5rem; line-height: 1.45;
+  color: var(--muted); max-width: 34ch; margin-top: 1.8rem;
+  animation: fade .8s .5s ease both;
+}
+.hl {
+  color: var(--ink);
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 92% / 0% 44%;
+  animation: sweep .8s 1.1s ease-out forwards;
+}
+
+/* ---- conversation ---- */
+.q-row { display: flex; justify-content: flex-end; margin: 2.2rem 0 1.8rem; }
+.q-row.fresh { animation: pop .45s cubic-bezier(.2, 1, .4, 1) both; }
+.q-bubble {
+  max-width: 82%; background: var(--orange); color: var(--on-orange);
+  font-family: var(--display); font-weight: 400; font-synthesis: none;
+  font-size: var(--query-size); line-height: 1.12; letter-spacing: 0;
+  padding: 1rem 1.6rem 1.1rem; border: 2.5px solid var(--line);
+  border-radius: 30px 30px 6px 30px; box-shadow: 7px 7px 0 var(--shadow);
+  overflow-wrap: anywhere;
+}
+
+.stApp [class*="st-key-answer_"] {
+  position: relative; max-width: 88%;
+  background: var(--glass) !important; border: 2.5px solid var(--line);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+  border-radius: 6px 30px 30px 30px; box-shadow: 7px 7px 0 var(--shadow);
+  padding: 2rem 2rem 1.4rem; margin: 1.4rem 0 2.4rem;
+  transition: background-color .35s ease, border-color .35s ease;
+}
+/* name tag */
+.stApp [class*="st-key-answer_"]::before {
+  content: "Corpus"; position: absolute; top: -18px; left: 24px;
+  background: var(--ink); color: var(--bg);
+  font-family: var(--display); font-weight: 400; font-synthesis: none;
+  font-size: 1.05rem; padding: .15rem .9rem .2rem;
+  border: 2.5px solid var(--line); border-radius: 999px;
+}
+/* bookmark ribbon: answers point back to pages */
+.stApp [class*="st-key-answer_"]::after {
+  content: ""; position: absolute; top: -2.5px; right: 36px; width: 18px; height: 46px;
+  background: var(--orange); border: 2.5px solid var(--line); border-top: none;
+  border-radius: 0 0 4px 4px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+.stApp [class*="st-key-answer_"] [data-testid="stMarkdownContainer"] p,
+.stApp [class*="st-key-answer_"] [data-testid="stMarkdownContainer"] li {
+  font-family: var(--read); font-size: 1.3rem; line-height: 1.62; font-weight: 420; color: var(--ink);
+}
+.stApp [class*="st-key-answer_"] strong { font-weight: 700; }
+.stApp [class*="st-key-answer_"] code {
+  background: var(--glass2); color: var(--ink); border: 1.5px solid var(--line-soft);
+  border-radius: 6px; padding: .05em .35em; font-size: .9em;
+}
+
+/* thinking dots (retrieval in progress) */
+.thinking { display: flex; align-items: center; gap: .45rem; color: var(--muted); font-weight: 600; font-size: 1.05rem; padding: .4rem 0; }
+.thinking i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); animation: bounce 1.1s ease-in-out infinite; }
+.thinking i:nth-child(1) { background: var(--orange); }
+.thinking i:nth-child(2) { background: var(--ink); animation-delay: .15s; }
+.thinking i:nth-child(3) { background: var(--solid); animation-delay: .3s; }
+.thinking span { margin-left: .5rem; }
+
+/* sources */
+.src { padding: .2rem 0 1rem; }
+.chip {
+  display: inline-block; background: var(--chip); color: var(--ink);
+  font-weight: 700; font-size: .95rem; padding: .15rem .75rem;
+  border: 2px solid var(--line); border-radius: 999px; margin-bottom: .5rem;
+}
+.src p { font-family: var(--read); font-size: 1.05rem; line-height: 1.5; color: var(--muted) !important; margin: 0; }
+
+/* ---- question bar (bottom) ---- */
+.stApp [data-testid="stBottom"] {
+  background: linear-gradient(to top, var(--fade) 62%, transparent) !important;
+}
+.stApp [data-testid="stBottom"] > div { background: transparent !important; }
+.stApp [data-testid="stBottomBlockContainer"] {
+  max-width: 1040px; padding: 1rem 4.5rem 1.6rem 2.5rem; background: transparent !important;
+}
+.stApp [data-testid="stChatInput"] {
+  background: var(--solid) !important; border: 2.5px solid var(--line); border-radius: 22px;
+  box-shadow: 6px 6px 0 var(--shadow); padding: .25rem;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .35s ease;
+}
+.stApp [data-testid="stChatInput"]:focus-within {
+  transform: translateY(-2px); box-shadow: 7px 8px 0 var(--orange);
+}
+.stApp [data-testid="stChatInput"] > div,
+.stApp [data-testid="stChatInput"] [data-baseweb="textarea"],
+.stApp [data-testid="stChatInput"] [data-baseweb="base-input"] {
+  background: transparent !important; border: none !important; box-shadow: none !important;
+}
+.stApp [data-testid="stChatInput"] textarea {
+  color: var(--ink) !important; -webkit-text-fill-color: var(--ink);
+  caret-color: var(--orange); font-size: 1.2rem; font-weight: 600;
+}
+.stApp [data-testid="stChatInput"] textarea::placeholder { color: var(--muted); opacity: 1; font-weight: 500; }
+.stApp [data-testid="stChatInput"] button {
+  width: 48px; height: 48px; border-radius: 16px;
+  background: var(--orange); color: var(--on-orange);
+  transition: transform .2s ease, background-color .2s ease, color .2s ease;
+}
+.stApp [data-testid="stChatInput"] button svg { fill: currentColor; }
+.stApp [data-testid="stChatInput"] button:hover:not(:disabled) {
+  background: var(--ink); color: var(--bg); transform: translateY(-1px) scale(1.03);
+}
+.stApp [data-testid="stChatInput"] button:disabled { background: var(--glass2); color: var(--muted); }
+
+/* ---- scrollbars ---- */
+.stApp ::-webkit-scrollbar { width: 10px; height: 10px; }
+.stApp ::-webkit-scrollbar-track { background: transparent; }
+.stApp ::-webkit-scrollbar-thumb {
+  background: var(--muted); border-radius: 999px; border: 2px solid transparent; background-clip: content-box;
+}
+
+/* ---- motion: gentle, no rotation or tilt ---- */
+@keyframes drift-a { from { transform: translate3d(-3%, 2%, 0) scale(1); } to { transform: translate3d(4%, -3%, 0) scale(1.06); } }
+@keyframes drift-b { from { transform: translate3d(3%, -2%, 0) scale(1.05); } to { transform: translate3d(-4%, 3%, 0) scale(1); } }
+@keyframes rise  { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes drop  { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes pop   { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sweep { to { background-size: 100% 44%; } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
+  body::before, body::after,
+  .stApp *, .stApp *::before, .stApp *::after { animation: none !important; transition: none !important; }
+  .hl { background-size: 100% 44%; }
+}
+
+/* ---- small screens ---- */
+@media (max-width: 900px) {
+  .stApp .block-container { padding: 2rem 3.4rem 8rem 1.1rem; }
+  .stApp [data-testid="stBottomBlockContainer"] { padding: 1rem 3.4rem 1.2rem 1.1rem; }
+  .hero-title { font-size: clamp(2.8rem, 14vw, 6rem); }
+  .q-bubble { max-width: 94%; }
+  .stApp [class*="st-key-answer_"] { max-width: 100%; padding: 1.8rem 1.2rem 1rem; }
 }
 """
 
 
-def apply_style() -> None:
-    st.markdown(f"<style>{_CSS}</style>", unsafe_allow_html=True)
+def _find_font() -> Path | None:
+    here = Path(__file__).resolve()
+    for base in (here.parent, *here.parents[:4]):
+        for cand in (base / "fonts" / FONT_FILE, base / "app" / "fonts" / FONT_FILE):
+            if cand.is_file():
+                return cand
+    return None
+
+
+@lru_cache(maxsize=1)
+def font_face_css() -> str:
+    path = _find_font()
+    if path is None:
+        return ""
+    b64 = base64.b64encode(path.read_bytes()).decode()
+    return (
+        "@font-face{font-family:'Sterion';"
+        f"src:url(data:font/ttf;base64,{b64}) format('truetype');"
+        "font-weight:100 900;font-style:normal;font-display:swap;}"
+    )
+
+
+def build_stylesheet(mode: str) -> str:
+    tokens = THEMES.get(mode, THEMES["light"])
+    root = ":root{" + "".join(f"--{k}:{v};" for k, v in tokens.items()) + "}"
+    return f"{FONTS}{font_face_css()}{root}{BASE_CSS}"
