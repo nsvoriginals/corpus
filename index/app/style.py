@@ -78,8 +78,16 @@ BASE_CSS = r"""
 }
 
 /* ---- canvas: drifting black and white clouds ---- */
-html { background: var(--bg); transition: background-color .45s ease; }
-body { background: transparent !important; }
+html {
+  background: var(--bg); transition: background-color .45s ease;
+  overflow-x: hidden; -webkit-text-size-adjust: 100%;
+}
+body {
+  background: transparent !important; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+.stApp { overflow-x: clip; }
 body::before, body::after {
   content: ""; position: fixed; inset: -25%; z-index: -1;
   pointer-events: none; will-change: transform;
@@ -311,6 +319,15 @@ body::after {
 
 /* ---- hero (empty state): the one loud moment, no disc, no tilt ---- */
 .hero { position: relative; padding: 1.5rem 0 1rem; }
+.hero-kicker {
+  display: flex; align-items: center; gap: .7rem;
+  font-family: var(--ui); font-weight: 800; font-size: .78rem;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 1.1rem; animation: fade .6s ease both;
+}
+.hero-kicker::before {
+  content: ""; width: 34px; height: 3px; background: var(--orange); border-radius: 2px;
+}
 .hero-title {
   font-family: var(--display); font-weight: 400; font-synthesis: none;
   font-size: var(--hero-size); line-height: 1; letter-spacing: 0; color: var(--ink);
@@ -324,7 +341,8 @@ body::after {
 .hero-title .loud { color: var(--orange); }
 .hero-sub {
   font-family: var(--read); font-size: 1.5rem; line-height: 1.45;
-  color: var(--muted); max-width: 34ch; margin-top: 1.8rem;
+  color: var(--muted); max-width: 36ch; margin-top: 1.8rem;
+  padding-left: 1rem; border-left: 3px solid var(--orange);
   animation: fade .8s .5s ease both;
 }
 .hl {
@@ -454,13 +472,135 @@ body::after {
   .hl { background-size: 100% 44%; }
 }
 
-/* ---- small screens ---- */
+/* ---- tablet ---- */
+@media (max-width: 1100px) {
+  .stApp .block-container { padding: 2.4rem 3.8rem 8.5rem 1.8rem; }
+  .stApp [data-testid="stBottomBlockContainer"] { padding: 1rem 3.8rem 1.4rem 1.8rem; }
+}
+
+/* ---- small tablets / large phones ---- */
 @media (max-width: 900px) {
-  .stApp .block-container { padding: 2rem 3.4rem 8rem 1.1rem; }
-  .stApp [data-testid="stBottomBlockContainer"] { padding: 1rem 3.4rem 1.2rem 1.1rem; }
-  .hero-title { font-size: clamp(2.8rem, 14vw, 6rem); }
-  .q-bubble { max-width: 94%; }
-  .stApp [class*="st-key-answer_"] { max-width: 100%; padding: 1.8rem 1.2rem 1rem; }
+  .stApp .block-container { padding: 2rem 3.2rem 8.5rem 1.2rem; }
+  .stApp [data-testid="stBottomBlockContainer"] { padding: 1rem 3.2rem 1.2rem 1.2rem; }
+  .hero-title { font-size: clamp(2.8rem, 13vw, 6rem); }
+  .q-bubble { max-width: 92%; }
+  .stApp [class*="st-key-answer_"] { max-width: 100%; padding: 1.8rem 1.3rem 1rem; }
+}
+
+/* ---- phones ---- */
+@media (max-width: 640px) {
+  body::before, body::after { inset: -12%; }
+  .stApp .block-container { padding: 1.1rem 2.1rem 8.5rem 1rem; }
+  .stApp [data-testid="stBottomBlockContainer"] {
+    padding: .6rem .75rem calc(.9rem + env(safe-area-inset-bottom, 0px)) .75rem;
+  }
+  .stApp .stButton > button { font-size: 1rem; padding: .65rem 1rem; border-radius: 14px; box-shadow: 4px 4px 0 var(--shadow); }
+  .stApp .stButton > button:hover:not(:disabled) { transform: none; box-shadow: 4px 4px 0 var(--shadow); }
+
+  /* sidebar as a clean sheet on phones */
+  .stApp [data-testid="stSidebar"] {
+    width: 88vw !important; max-width: 88vw !important;
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    border-right-width: 2px;
+  }
+  .stApp [data-testid="stSidebar"] > div:first-child { padding-left: .4rem; padding-right: .4rem; }
+  .brand { font-size: 2.6rem; }
+  .tagline { font-size: .92rem; margin: .25rem 0 1.1rem; }
+  .stApp [data-testid="stFileUploaderDropzone"] { min-height: 140px; border-radius: 18px; padding: 1rem .75rem; }
+  .stApp [data-testid="stFileUploaderDropzone"] svg { width: 34px; height: 34px; }
+  .stApp [data-testid="stFileUploaderDropzoneInstructions"] span { font-size: 1rem; }
+
+  /* hero */
+  .hero { padding: .9rem 0 .5rem; }
+  .hero-kicker { font-size: .68rem; letter-spacing: .14em; margin-bottom: .85rem; gap: .55rem; }
+  .hero-kicker::before { width: 22px; }
+  .hero-title { font-size: clamp(2.55rem, 15vw, 4.6rem); line-height: 1.02; }
+  .hero-title .ghost { -webkit-text-stroke-width: 2px; }
+  .hero-sub { font-size: 1.12rem; line-height: 1.45; margin-top: 1.25rem; padding-left: .75rem; border-left-width: 2.5px; max-width: 30ch; }
+
+  /* conversation */
+  .q-row { margin: 1.5rem 0 1.35rem; }
+  .q-bubble {
+    max-width: 94%; font-size: clamp(1.25rem, 5.6vw, 1.65rem);
+    padding: .75rem 1.05rem .85rem; border-radius: 22px 22px 6px 22px;
+    border-width: 2.25px; box-shadow: 5px 5px 0 var(--shadow);
+  }
+  .stApp [class*="st-key-answer_"] {
+    padding: 1.65rem 1.05rem .9rem; margin: 1.1rem 0 1.9rem;
+    border-radius: 6px 22px 22px 22px; border-width: 2.25px;
+    box-shadow: 5px 5px 0 var(--shadow);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    background: var(--glass2) !important;
+  }
+  .stApp [class*="st-key-answer_"]::before {
+    top: -15px; left: 14px; font-size: .88rem; padding: .1rem .7rem .15rem; border-width: 2px;
+  }
+  .stApp [class*="st-key-answer_"]::after {
+    right: 16px; width: 14px; height: 36px; border-width: 2px; border-top: none;
+  }
+  .stApp [class*="st-key-answer_"] [data-testid="stMarkdownContainer"] p,
+  .stApp [class*="st-key-answer_"] [data-testid="stMarkdownContainer"] li {
+    font-size: 1.08rem; line-height: 1.58;
+  }
+  .stApp [class*="st-key-answer_"] [data-testid="stMarkdownContainer"] {
+    overflow-wrap: anywhere;
+  }
+  .thinking { font-size: .92rem; gap: .35rem; }
+  .thinking i { width: 11px; height: 11px; border-width: 1.75px; }
+
+  /* sources */
+  .stApp [data-testid="stExpander"] { border-width: 2.25px; border-radius: 14px; margin-top: .45rem; }
+  .stApp [data-testid="stExpander"] summary { font-size: .92rem; padding: .35rem .5rem; }
+  .chip { font-size: .8rem; padding: .1rem .6rem; border-width: 1.75px; }
+  .src { padding-bottom: .75rem; }
+  .src p { font-size: .96rem; line-height: 1.45; }
+
+  /* chat bar */
+  .stApp [data-testid="stChatInput"] {
+    border-radius: 18px; border-width: 2.25px; box-shadow: 4px 5px 0 var(--shadow); padding: .18rem;
+  }
+  .stApp [data-testid="stChatInput"]:focus-within { box-shadow: 5px 6px 0 var(--orange); }
+  .stApp [data-testid="stChatInput"] textarea {
+    font-size: 1rem !important; line-height: 1.4;
+  }
+  .stApp [data-testid="stChatInput"] button {
+    width: 42px; height: 42px; border-radius: 13px;
+  }
+
+  /* compact vertical theme tab */
+  .stApp .st-key-theme_btn button {
+    padding: .9rem .5rem; gap: .55rem; font-size: .7rem; letter-spacing: .05em;
+    border-width: 2px; border-radius: 14px 0 0 14px; box-shadow: -3px 3px 0 var(--shadow);
+  }
+  .stApp .st-key-theme_btn button::before { width: 12px; height: 12px; border-width: 2px; }
+  .stApp .st-key-theme_btn button:hover:not(:disabled) { transform: translateX(-3px); box-shadow: -4px 4px 0 var(--shadow); }
+
+  .stApp [data-testid="stAlert"] { border-width: 2.25px; border-radius: 14px; box-shadow: 3px 3px 0 var(--shadow); }
+}
+
+/* ---- very small phones ---- */
+@media (max-width: 400px) {
+  .stApp .block-container { padding: .85rem 1.85rem 8.5rem .8rem; }
+  .stApp [data-testid="stBottomBlockContainer"] { padding-left: .55rem; padding-right: .55rem; }
+  .hero-title { font-size: clamp(2.25rem, 14.5vw, 3.4rem); }
+  .q-bubble { font-size: 1.18rem; padding: .65rem .9rem .75rem; }
+  .stApp [class*="st-key-answer_"] { padding: 1.5rem .85rem .8rem; }
+  .stApp [class*="st-key-answer_"] [data-testid="stMarkdownContainer"] p,
+  .stApp [class*="st-key-answer_"] [data-testid="stMarkdownContainer"] li { font-size: 1.02rem; }
+  .stApp .st-key-theme_btn button { padding: .75rem .42rem; font-size: .64rem; gap: .45rem; }
+  .stApp .st-key-theme_btn button::before { width: 10px; height: 10px; }
+  .stApp [data-testid="stChatInput"] button { width: 38px; height: 38px; border-radius: 12px; }
+  .stApp [data-testid="stChatInput"] textarea { font-size: .96rem !important; }
+}
+
+/* ---- touch devices: no sticky hover transforms ---- */
+@media (hover: none) {
+  .stApp .stButton > button:hover:not(:disabled),
+  .stApp [data-testid="stFileUploaderDropzone"]:hover,
+  .stApp .st-key-theme_btn button:hover:not(:disabled),
+  .stApp [data-testid="stChatInput"] button:hover:not(:disabled) {
+    transform: none;
+  }
 }
 """
 

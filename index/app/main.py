@@ -12,10 +12,11 @@ from src.pipelines.index_pipeline import index_pdfs
 from src.pipelines.query_pipeline import ask_stream
 from src.vectorstore.store import load_store
 
-st.set_page_config(page_title="Corpus", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="Corpus", layout="wide", initial_sidebar_state="auto")
 
 HERO = (
     '<div class="hero">'
+    '<div class="hero-kicker">PDF Q&amp;A grounded in your sources</div>'
     '<div class="hero-title" role="heading" aria-level="1">'
     '<span class="line"><span style="--i:0">Ask</span></span>'
     '<span class="line ghost"><span style="--i:1">your</span></span>'
