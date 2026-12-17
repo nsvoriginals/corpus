@@ -138,29 +138,48 @@ body::after {
 }
 .stApp ::selection { background: var(--orange); color: var(--on-orange); }
 .stApp :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
-#MainMenu, footer, [data-testid="stAppDeployButton"], [data-testid="stDecoration"],
-[data-testid="stToolbar"], [data-testid="stStatusWidget"] { display: none !important; }
-.stApp [data-testid="stHeader"] { background: transparent !important; box-shadow: none; }
+#MainMenu, footer, [data-testid="stAppDeployButton"], [data-testid="stDecoration"] { display: none !important; }
+.stApp [data-testid="stHeader"] {
+  display: flex !important; visibility: visible !important;
+  background: transparent !important; box-shadow: none; z-index: 1000;
+  pointer-events: auto !important;
+}
 .stApp [data-testid="stHeader"] button,
 .stApp [data-testid="stSidebarHeader"] button { color: var(--ink); }
 .stApp .block-container { max-width: 1040px; padding: 3rem 4.5rem 9rem 2.5rem; }
 
-/* no leftover dark chrome anywhere */
-.stApp [data-testid="stSidebarCollapseButton"] button,
+/* sidebar open/close controls: always visible, labelled, never icon-only */
+.stApp [data-testid="stExpandSidebarButton"],
 .stApp [data-testid="stSidebarCollapsedControl"] button,
-.stApp [data-testid="stExpandSidebarButton"] {
-  background: var(--glass2); color: var(--ink);
-  border: 2px solid var(--line); border-radius: 10px;
-  transition: background-color .2s ease, border-color .2s ease;
+.stApp [data-testid="stSidebarCollapseButton"] button {
+  display: inline-flex !important; align-items: center; justify-content: center; gap: .45rem;
+  visibility: visible !important; opacity: 1 !important; pointer-events: auto !important;
+  min-width: 44px; min-height: 40px; padding: .4rem .7rem !important;
+  background: var(--solid) !important; color: var(--ink) !important;
+  border: 2.5px solid var(--line) !important; border-radius: 12px !important;
+  box-shadow: 4px 4px 0 var(--shadow) !important;
+  font-family: var(--ui) !important; font-weight: 800 !important; font-size: .88rem !important;
+  transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
-.stApp [data-testid="stSidebarCollapseButton"] button:hover,
+.stApp [data-testid="stExpandSidebarButton"]::after {
+  content: "Documents"; color: var(--ink); font-family: var(--ui);
+  font-weight: 800; font-size: .88rem; line-height: 1;
+}
+.stApp [data-testid="stExpandSidebarButton"]:hover,
 .stApp [data-testid="stSidebarCollapsedControl"] button:hover,
-.stApp [data-testid="stExpandSidebarButton"]:hover {
-  background: var(--chip); color: var(--ink);
+.stApp [data-testid="stSidebarCollapseButton"] button:hover {
+  background: var(--chip) !important; color: var(--ink) !important;
+  transform: translateY(-1px);
 }
+.stApp [data-testid="stExpandSidebarButton"] svg,
+.stApp [data-testid="stExpandSidebarButton"] span,
 .stApp [data-testid="stSidebarCollapseButton"] button svg,
+.stApp [data-testid="stSidebarCollapseButton"] button span,
 .stApp [data-testid="stSidebarCollapsedControl"] button svg,
-.stApp [data-testid="stExpandSidebarButton"] svg { fill: currentColor; color: currentColor; }
+.stApp [data-testid="stSidebarCollapsedControl"] button span {
+  color: var(--ink) !important; fill: currentColor !important;
+  opacity: 1 !important;
+}
 
 /* ---- sidebar panel ---- */
 .stApp [data-testid="stSidebar"] {
@@ -427,7 +446,18 @@ body::after {
   transition: transform .18s ease, box-shadow .18s ease, background-color .35s ease;
 }
 .stApp [data-testid="stChatInput"]:focus-within {
-  transform: translateY(-2px); box-shadow: 7px 8px 0 var(--orange);
+  transform: translateY(-2px); box-shadow: 7px 8px 0 var(--line-soft);
+  border-color: var(--line) !important; outline: none !important;
+}
+.stApp [data-testid="stChatInput"]:focus,
+.stApp [data-testid="stChatInput"]:focus-visible,
+.stApp [data-testid="stChatInput"] textarea:focus,
+.stApp [data-testid="stChatInput"] textarea:focus-visible,
+.stApp [data-testid="stChatInput"] [data-baseweb="textarea"]:focus,
+.stApp [data-testid="stChatInput"] [data-baseweb="textarea"]:focus-within,
+.stApp [data-testid="stChatInput"] [data-baseweb="base-input"]:focus-within {
+  outline: none !important; border-color: transparent !important;
+  box-shadow: none !important;
 }
 .stApp [data-testid="stChatInput"] > div,
 .stApp [data-testid="stChatInput"] [data-baseweb="textarea"],
@@ -559,7 +589,8 @@ body::after {
   .stApp [data-testid="stChatInput"] {
     border-radius: 18px; border-width: 2.25px; box-shadow: 4px 5px 0 var(--shadow); padding: .18rem;
   }
-  .stApp [data-testid="stChatInput"]:focus-within { box-shadow: 5px 6px 0 var(--orange); }
+  .stApp [data-testid="stChatInput"]:focus-within { box-shadow: 5px 6px 0 var(--line-soft); }
+  .stApp [data-testid="stExpandSidebarButton"]::after { content: "Menu"; font-size: .82rem; }
   .stApp [data-testid="stChatInput"] textarea {
     font-size: 1rem !important; line-height: 1.4;
   }
