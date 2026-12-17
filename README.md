@@ -6,6 +6,26 @@ Corpus is a full-stack Retrieval-Augmented Generation (RAG) application that tur
 
 ---
 
+## Screenshots
+
+### Home — dark mode
+
+![Corpus home screen in dark mode](docs/screenshots/home-dark.png)
+
+### Upload and index — dark mode
+
+![Uploading and indexing PDFs in the sidebar](docs/screenshots/upload-dark.png)
+
+### Conversation — dark mode
+
+![Chat answer with sources in dark mode](docs/screenshots/chat-dark.png)
+
+### Conversation — light mode
+
+![Chat answer with sources in light mode](docs/screenshots/chat-light.png)
+
+---
+
 ## Features
 
 - **PDF ingestion** — Upload one or many PDFs; text is extracted page-by-page with metadata (`source_file`, `page_label`) preserved for citations.

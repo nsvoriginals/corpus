@@ -22,6 +22,8 @@ venv/
 # Local data / generated indexes
 data/
 index/data/
+index/outputs/
+outputs/
 *.sqlite3
 
 # Notebooks / editors / OS
